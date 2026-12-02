@@ -2,8 +2,8 @@ import { TiltifyMilestone } from "@/types/milestone";
 import { CampaignEvent, TiltifyCampaignEventData, getManualMetadata as getCampaignManualMetadata } from "./campaign-event-data";
 import { TiltifyCampaign } from "@/types/campaign";
 import { TiltifyCause } from "@/types/cause";
-import { FirebotEvent } from "@/@types/firebot-events";
 import { TILTIFY_MILESTONE_EVENT_ID } from "@/constants";
+import { EventDefinition } from "@crowbartools/firebot-types";
 
 export type TiltifyMilestoneReachedEventData = TiltifyCampaignEventData & {
     id: string;
@@ -23,7 +23,7 @@ function getMessage(eventData: TiltifyMilestoneReachedEventData) {
 Threshold: $${eventData.amount}`;
 };
 
-export const TiltifyMilestoneReachedEvent: FirebotEvent = {
+export const TiltifyMilestoneReachedEvent: EventDefinition = {
     id: TILTIFY_MILESTONE_EVENT_ID,
     name: "Milestone Reached",
     description:
@@ -35,6 +35,7 @@ export const TiltifyMilestoneReachedEvent: FirebotEvent = {
     queued: true,
     activityFeed: {
         icon: "fad fa-heartbeat",
+        //@ts-ignore
         getMessage: getMessage
     }
 };

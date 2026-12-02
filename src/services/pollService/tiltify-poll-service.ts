@@ -1,5 +1,4 @@
 import { PollingOptions, AbstractPollService } from "./poll-service";
-import { eventManager } from "@shared/firebot-modules";
 import { logger } from "@/tiltify-logger";
 
 import {
@@ -21,17 +20,18 @@ import {
 
 import { tiltifyAPIController, tiltifyIntegration } from "@/services";
 
-import "@/events/donation-event-data"; // Solves module augmentation is not loaded
-import { TiltifyDonationEventData } from "@/events/donation-event-data";
-import "@/events/milestone-reached-event-data"; // Solves module augmentation is not loaded
-import { TiltifyMilestoneReachedEventData } from "@/events/milestone-reached-event-data";
+import "@events/donation-event-data"; // Solves module augmentation is not loaded
+import { TiltifyDonationEventData } from "@events/donation-event-data";
+import "@events/milestone-reached-event-data"; // Solves module augmentation is not loaded
+import { TiltifyMilestoneReachedEventData } from "@events/milestone-reached-event-data";
 import { TiltifyDonation } from "@/types/donation";
-import { CampaignEvent } from "@/events/campaign-event-data";
+import { CampaignEvent } from "@events/campaign-event-data";
 import { TiltifyCampaign } from "@/types/campaign";
 import { TiltifyCause } from "@/types/cause";
-import { TiltifyAPIError } from "@/shared/errors";
+import { TiltifyAPIError, TiltifyIntegrationError } from "@shared/errors";
 import { TiltifyDonationMatch, TiltifyDonationMatchCollection } from "@/types/donation-match";
-import { TiltifyDonationMatchEventData } from "@/events/donation-match-event-data";
+import { TiltifyDonationMatchEventData } from "@events/donation-match-event-data";
+import firebot from "@crowbartools/firebot-types";
 
 export type TiltifyPollingOptions = PollingOptions & {
     /**
@@ -172,7 +172,13 @@ export class TiltifyPollService extends AbstractPollService<TiltifyPollingOption
             logger.debug(
                 `Stopped polling ${campaignId} because of an error.`
             );
-            logger.debug(error);
+            let message: string = "";
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                message = error.message;
+            } else {
+                message = JSON.stringify(error);
+            }
+            logger.debug(message);
             this.pollerStarted[campaignId] = false;
         }
     }
@@ -258,7 +264,13 @@ export class TiltifyPollService extends AbstractPollService<TiltifyPollingOption
                 logger.info(
                     `Stop polling ${campaignId} because of an error.`
                 );
-                logger.debug(error);
+                let message: string = "";
+                if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                    message = error.message;
+                } else {
+                    message = JSON.stringify(error);
+                }
+                logger.debug(message);
             }
         }
     }
@@ -301,8 +313,14 @@ export class TiltifyPollService extends AbstractPollService<TiltifyPollingOption
             }
             return { ...campaignData, campaign: campaign, Step: "Step 2" };
         } catch (error) {
+            let message: string = "";
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                message = error.message;
+            } else {
+                message = JSON.stringify(error);
+            }
             logger.warn(
-                `Information about campaign ${campaignData.campaignId} couldn't be retrieved or are invalid. Message: ${error.message}`
+                `Information about campaign ${campaignData.campaignId} couldn't be retrieved or are invalid. Message: ${message}`
             );
             throw new Error("Campaign not loaded", { cause: error });
         }
@@ -327,8 +345,14 @@ export class TiltifyPollService extends AbstractPollService<TiltifyPollingOption
             );
             return { ...campaignData, cause: cause, Step: "Step 3" };
         } catch (error) {
+            let message: string = "";
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                message = error.message;
+            } else {
+                message = JSON.stringify(error);
+            }
             logger.warn(
-                `Information about cause ${campaignData.campaign.cause_id} couldn't be retrieved or are invalid. Message: ${error.message}`
+                `Information about cause ${campaignData.campaign.cause_id} couldn't be retrieved or are invalid. Message: ${message}`
             );
             throw new Error("Cause not loaded", { cause: error });
         }
@@ -350,8 +374,14 @@ export class TiltifyPollService extends AbstractPollService<TiltifyPollingOption
             this.pollerData[campaignId].milestones =
                 await tiltifyAPIController().getMilestones(campaignId);
         } catch (error) {
+            let message: string = "";
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                message = error.message;
+            } else {
+                message = JSON.stringify(error);
+            }
             logger.warn(
-                `Information about Milestones for ${campaignId} couldn't be retrieved or are invalid. Message: ${error.message}`
+                `Information about Milestones for ${campaignId} couldn't be retrieved or are invalid. Message: ${message}`
             );
             throw error;
         }
@@ -433,8 +463,14 @@ export class TiltifyPollService extends AbstractPollService<TiltifyPollingOption
             this.pollerData[campaignId].rewards =
                 await tiltifyAPIController().getRewards(campaignId);
         } catch (error) {
+            let message: string = "";
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                message = error.message;
+            } else {
+                message = JSON.stringify(error);
+            }
             logger.warn(
-                `Information about Rewards for ${campaignId} couldn't be retrieved or are invalid. Message: ${error.message}`
+                `Information about Rewards for ${campaignId} couldn't be retrieved or are invalid. Message: ${message}`
             );
             throw error;
         }
@@ -626,11 +662,10 @@ export class TiltifyPollService extends AbstractPollService<TiltifyPollingOption
                 eventDetails.amountMatched} / $${eventDetails.amountPledged} for campaign ${eventDetails.campaignInfo.name}.`);
 
             // Trigger the event
-            eventManager.triggerEvent(
+            firebot.events.trigger(
                 TILTIFY_EVENT_SOURCE_ID,
                 TILTIFY_MATCH_ENDED_EVENT_ID,
-                eventDetails,
-                false
+                eventDetails
             );
         }
 
@@ -670,11 +705,10 @@ Campaign : ${eventDetails.campaignInfo.name}
 Cause : ${eventDetails.campaignInfo.cause}
 Match Ending Donation ? ${eventDetails.isMatchDonation}`);
         // Trigger the event
-        eventManager.triggerEvent(
+        firebot.events.trigger(
             TILTIFY_EVENT_SOURCE_ID,
             TILTIFY_DONATION_EVENT_ID,
-            eventDetails,
-            false
+            eventDetails
         );
         // Add the Id to the list of events processed
         this.pollerData[campaignId].donationIds.push(donation.id);
@@ -772,11 +806,10 @@ Reached amount: $${eventDetails.campaignInfo.amountRaised}
 Campaign: ${eventDetails.campaignInfo.name}
 Cause: ${eventDetails.campaignInfo.cause}`);
             // Trigger the event
-            eventManager.triggerEvent(
+            firebot.events.trigger(
                 TILTIFY_EVENT_SOURCE_ID,
                 TILTIFY_MILESTONE_EVENT_ID,
-                eventDetails,
-                false
+                eventDetails
             );
         }
     }
@@ -822,8 +855,14 @@ Cause: ${eventDetails.campaignInfo.cause}`);
             // Update the last time we polled donation matches
             this.pollerData[campaignId].lastDonationMatchPoll = Date.now();
         } catch (error) {
+            let message: string = "";
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                message = error.message;
+            } else {
+                message = JSON.stringify(error);
+            }
             logger.warn(
-                `Information about Donation Matches for ${campaignId} couldn't be retrieved or are invalid. Message: ${error.message}`
+                `Information about Donation Matches for ${campaignId} couldn't be retrieved or are invalid. Message: ${message}`
             );
             throw error;
         }
@@ -873,11 +912,10 @@ Cause: ${eventDetails.campaignInfo.cause}`);
                     eventDetails.amountMatched} / $${eventDetails.amountPledged} for campaign ${eventDetails.campaignInfo.name}.`);
 
                 // Trigger the event
-                eventManager.triggerEvent(
+                firebot.events.trigger(
                     TILTIFY_EVENT_SOURCE_ID,
                     TILTIFY_MATCH_ENDED_EVENT_ID,
-                    eventDetails,
-                    false
+                    eventDetails
                 );
             } else if (!savedDonationMatch.active && donationMatchUpdate.active) {
                 // The donation match started
@@ -899,11 +937,10 @@ Cause: ${eventDetails.campaignInfo.cause}`);
                     eventDetails.campaignInfo.name} for the next ${days > 0 ? `${days} days, ` : ""}${hours}h ${minutes}m ${seconds}s`);
 
                 // Trigger the event
-                eventManager.triggerEvent(
+                firebot.events.trigger(
                     TILTIFY_EVENT_SOURCE_ID,
                     TILTIFY_MATCH_STARTED_EVENT_ID,
-                    eventDetails,
-                    false
+                    eventDetails
                 );
             }
         } else {
@@ -935,11 +972,10 @@ Cause: ${eventDetails.campaignInfo.cause}`);
                     eventDetails.campaignInfo.name} for the next ${days > 0 ? `${days} days, ` : ""}${hours}h ${minutes}m ${seconds}s`);
 
                 // Trigger the event
-                eventManager.triggerEvent(
+                firebot.events.trigger(
                     TILTIFY_EVENT_SOURCE_ID,
                     TILTIFY_MATCH_STARTED_EVENT_ID,
-                    eventDetails,
-                    false
+                    eventDetails
                 );
             } else if (donationMatchUpdate.completed_at !== null) {
                 // The donation match started and ended
@@ -961,11 +997,10 @@ Cause: ${eventDetails.campaignInfo.cause}`);
                     eventStartedDetails.campaignInfo.name} for the next ${days > 0 ? `${days} days, ` : ""}${hours}h ${minutes}m ${seconds}s`);
 
                 // Trigger the event
-                eventManager.triggerEvent(
+                firebot.events.trigger(
                     TILTIFY_EVENT_SOURCE_ID,
                     TILTIFY_MATCH_STARTED_EVENT_ID,
-                    eventStartedDetails,
-                    false
+                    eventStartedDetails
                 );
 
                 // Create the donation ended event
@@ -981,11 +1016,10 @@ Cause: ${eventDetails.campaignInfo.cause}`);
                     eventEndedDetails.amountMatched} / $${eventEndedDetails.amountPledged} for campaign ${eventEndedDetails.campaignInfo.name}.`);
 
                 // Trigger the event
-                eventManager.triggerEvent(
+                firebot.events.trigger(
                     TILTIFY_EVENT_SOURCE_ID,
                     TILTIFY_MATCH_ENDED_EVENT_ID,
-                    eventEndedDetails,
-                    false
+                    eventEndedDetails
                 );
             }
         }

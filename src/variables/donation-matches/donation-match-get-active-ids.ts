@@ -1,9 +1,6 @@
-import { TILTIFY_INTEGRATION_ID } from "@/constants";
-import { tiltifyPollService } from "@/services";
-import { integrationManager } from "@/shared/firebot-modules";
-import { TiltifySettings } from "@/tiltify-integration";
+import { tiltifyPollService, tiltifyIntegration } from "@/services";
 import { TiltifyDonationMatch } from "@/types/donation-match";
-import { ReplaceVariable } from "@crowbartools/firebot-custom-scripts-types/types/modules/replace-variable-manager";
+import { ReplaceVariable } from "@crowbartools/firebot-types";
 import { OutputDataType } from "@shared/variable-constants";
 
 
@@ -15,7 +12,7 @@ export const TiltifyDonationMatchGetActiveIdsVariable: ReplaceVariable = {
         possibleDataOutput: [OutputDataType.ARRAY, OutputDataType.NULL]
     },
     evaluator: function (): string[] | null {
-        const campaignId: string = integrationManager.getIntegrationUserSettings<TiltifySettings>(TILTIFY_INTEGRATION_ID).campaignSettings.campaignId;
+        const campaignId: string = tiltifyIntegration().tiltifySettings?.campaignSettings.campaignId ?? "";
         const pollerData = tiltifyPollService().pollerData;
 
         if (!(campaignId in pollerData)) {

@@ -1,4 +1,4 @@
-import { ReplaceVariable } from "@crowbartools/firebot-custom-scripts-types/types/modules/replace-variable-manager";
+import { ReplaceVariable } from "@crowbartools/firebot-types";
 import { OutputDataType } from "@shared/variable-constants";
 import {
     TILTIFY_EVENT_SOURCE_ID,
@@ -7,7 +7,7 @@ import {
     TILTIFY_MATCH_STARTED_EVENT_ID,
     TILTIFY_MATCH_ENDED_EVENT_ID
 } from "@/constants";
-import { TiltifyCampaignEventData } from "@/events/campaign-event-data";
+import { TiltifyCampaignEventData } from "@events/campaign-event-data";
 
 export const TiltifyCampaignNameVariable: ReplaceVariable = {
     definition: {

@@ -2,7 +2,6 @@ import {
     TILTIFY_MATCH_STARTED_EVENT_ID,
     TILTIFY_MATCH_ENDED_EVENT_ID
 } from "@/constants";
-import { FirebotEvent } from "@/@types/firebot-events";
 import { TiltifyDonationMatch } from "@/types/donation-match";
 
 import {
@@ -10,6 +9,7 @@ import {
     TiltifyCampaignEventData,
     getManualMetadata as getCampaignManualMetadata
 } from "./campaign-event-data";
+import { EventDefinition } from "@crowbartools/firebot-types";
 
 export type TiltifyDonationMatchData = {
     /**
@@ -102,7 +102,7 @@ function getStartedEventMessage(eventData: TiltifyDonationMatchEventData) {
         } for the next ${days > 0 ? `${days} days, ` : ""}${hours}h ${minutes}m ${seconds}s`;
 }
 
-export const TiltifyMatchStartedEvent: FirebotEvent = {
+export const TiltifyMatchStartedEvent: EventDefinition = {
     id: TILTIFY_MATCH_STARTED_EVENT_ID,
     name: "Donation Match Started",
     description: "When someone pledges to match Tiltify donations up to a certain amount or a certain time limit.",
@@ -113,6 +113,7 @@ export const TiltifyMatchStartedEvent: FirebotEvent = {
     queued: true,
     activityFeed: {
         icon: "fad fa-hands-heart",
+        //@ts-ignore
         getMessage: getStartedEventMessage
     }
 };
@@ -136,7 +137,7 @@ function getEndedEventMessage(eventData: TiltifyDonationMatchEventData) {
     return `**${eventData.matchedBy}**'s pledge to match donations to ${eventData.campaignInfo.name} has ended after matching $${eventData.amountMatched} / $${eventData.amountPledged}.`;
 }
 
-export const TiltifyMatchEndedEvent: FirebotEvent = {
+export const TiltifyMatchEndedEvent: EventDefinition = {
     id: TILTIFY_MATCH_ENDED_EVENT_ID,
     name: "Donation Match Ended",
     description: "When someone's pledge to match Tiltify donations up to a certain amount or a certain time limit has ended.",
@@ -147,6 +148,7 @@ export const TiltifyMatchEndedEvent: FirebotEvent = {
     queued: true,
     activityFeed: {
         icon: "fad fa-hands-heart",
+        //@ts-ignore
         getMessage: getEndedEventMessage
     }
 };

@@ -3,8 +3,8 @@ import {
     TILTIFY_MATCH_ENDED_EVENT_ID,
     TILTIFY_MATCH_STARTED_EVENT_ID
 } from "@/constants";
-import { TiltifyDonationMatchEventData } from "@/events/donation-match-event-data";
-import { ReplaceVariable } from "@crowbartools/firebot-custom-scripts-types/types/modules/replace-variable-manager";
+import { TiltifyDonationMatchEventData } from "@events/donation-match-event-data";
+import { ReplaceVariable } from "@crowbartools/firebot-types";
 import { OutputDataType } from "@shared/variable-constants";
 
 

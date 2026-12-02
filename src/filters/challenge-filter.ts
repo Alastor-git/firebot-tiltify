@@ -1,9 +1,9 @@
-import { EventFilter } from "@crowbartools/firebot-custom-scripts-types/types/modules/event-filter-manager";
+import { EventFilter } from "@crowbartools/firebot-types";
 import {
     TILTIFY_EVENT_SOURCE_ID,
     TILTIFY_DONATION_EVENT_ID
-} from "../constants";
-import { TiltifyTarget } from "../types/target";
+} from "@/constants";
+import { TiltifyTarget } from "@/types/target";
 
 export const ChallengeFilter: EventFilter = {
     id: "tcu:challenge-id",

@@ -1,3 +1,9 @@
-export { TiltifyMilestoneIdVariable } from "./milestone-id";
-export { TiltifyMilestoneNameVariable } from "./milestone-name";
-export { TiltifyMilestoneAmountVariable } from "./milestone-amount";
+import { TiltifyMilestoneIdVariable } from "./milestone-id";
+import { TiltifyMilestoneNameVariable } from "./milestone-name";
+import { TiltifyMilestoneAmountVariable } from "./milestone-amount";
+
+export default [
+    TiltifyMilestoneIdVariable,
+    TiltifyMilestoneNameVariable,
+    TiltifyMilestoneAmountVariable
+];

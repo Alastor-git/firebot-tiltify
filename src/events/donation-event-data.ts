@@ -1,5 +1,4 @@
 import { TILTIFY_DONATION_EVENT_ID } from "@/constants";
-import { FirebotEvent } from "@/@types/firebot-events";
 
 import { TiltifyDonation } from "@/types/donation";
 import { TiltifyRewardClaim } from "@/types/campaign-reward";
@@ -14,6 +13,7 @@ import {
     getManualMetadata as getCampaignManualMetadata
 } from "./campaign-event-data";
 import { createTiltifyDonationMatchData, TiltifyDonationMatchData } from "./donation-match-event-data";
+import { EventDefinition } from "@crowbartools/firebot-types";
 
 
 export type TiltifyRewardClaimEventData = {
@@ -77,7 +77,7 @@ function getMessage(eventData: TiltifyDonationEventData) {
     }`;
 }
 
-export const TiltifyDonationEvent: FirebotEvent = {
+export const TiltifyDonationEvent: EventDefinition = {
     id: TILTIFY_DONATION_EVENT_ID,
     name: "Donation",
     description: "When someone donates to you via Tiltify.",
@@ -88,6 +88,7 @@ export const TiltifyDonationEvent: FirebotEvent = {
     queued: true,
     activityFeed: {
         icon: "fad fa-heart",
+        //@ts-ignore
         getMessage: getMessage
     }
 };

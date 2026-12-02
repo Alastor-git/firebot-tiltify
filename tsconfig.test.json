@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "types": ["jest", "node"],
+        "noEmit": true,
+        "allowJs": true,
+        "module": "CommonJS",
+        "moduleResolution": "node"
+    },
+    "include": ["./src/**/*", "./tests/**/*", "./tsdown.config.mts"]
+}

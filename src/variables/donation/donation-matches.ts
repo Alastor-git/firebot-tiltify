@@ -1,11 +1,11 @@
-import { ReplaceVariable } from "@crowbartools/firebot-custom-scripts-types/types/modules/replace-variable-manager";
+import { ReplaceVariable } from "@crowbartools/firebot-types";
 import { OutputDataType } from "@shared/variable-constants";
 import {
     TILTIFY_EVENT_SOURCE_ID,
     TILTIFY_DONATION_EVENT_ID
 } from "@/constants";
-import { TiltifyDonationEventData } from "@/events/donation-event-data";
-import { TiltifyDonationMatchData } from "@/events/donation-match-event-data";
+import { TiltifyDonationEventData } from "@events/donation-event-data";
+import { TiltifyDonationMatchData } from "@events/donation-match-event-data";
 
 export const TiltifyDonationMatchesVariable: ReplaceVariable = {
     definition: {
@@ -55,7 +55,7 @@ Valid properties are 'id', 'matchedBy', 'amountPledged', 'amountMatched', 'isDon
         // If we have a first argument, assign it to index or property depending on its type
         if (args.length >= 1) {
             // If the first argument is a string representing a number, convert it to a number
-            if (!isNaN(parseFloat(args[0])) && isFinite(args[0])) {
+            if (typeof args[0] === 'string' && !isNaN(parseFloat(args[0])) && isFinite(parseFloat(args[0]))) {
                 args[0] = parseFloat(args[0]);
             }
             if (typeof args[0] === "number") {
@@ -67,7 +67,7 @@ Valid properties are 'id', 'matchedBy', 'amountPledged', 'amountMatched', 'isDon
         // If we have a second argument, assign it to index or property depending on its type
         if (args.length >= 2) {
             // If the second argument is a string representing a number, convert it to a number
-            if (!isNaN(parseFloat(args[1])) && isFinite(args[1])) {
+            if (typeof args[1] === 'string' && !isNaN(parseFloat(args[1])) && isFinite(parseFloat(args[1]))) {
                 args[1] = parseFloat(args[1]);
             }
             if (typeof args[1] === "string" && args[1] !== '' && property === null) {

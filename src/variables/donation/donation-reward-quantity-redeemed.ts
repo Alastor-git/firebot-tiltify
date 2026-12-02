@@ -1,10 +1,10 @@
-import { ReplaceVariable } from "@crowbartools/firebot-custom-scripts-types/types/modules/replace-variable-manager";
+import { ReplaceVariable } from "@crowbartools/firebot-types";
 import { OutputDataType } from "@shared/variable-constants";
 import {
     TILTIFY_EVENT_SOURCE_ID,
     TILTIFY_DONATION_EVENT_ID
 } from "@/constants";
-import { TiltifyDonationEventData } from "@/events/donation-event-data";
+import { TiltifyDonationEventData } from "@events/donation-event-data";
 
 export const TiltifyDonationRewardQuantityRedeemedVariable: ReplaceVariable = {
     definition: {

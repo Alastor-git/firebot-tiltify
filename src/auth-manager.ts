@@ -1,16 +1,10 @@
-import {
-    AuthDetails,
-    Integration
-} from "@crowbartools/firebot-custom-scripts-types";
+import { AuthProviderDefinition } from "@crowbartools/firebot-types";
 import { tiltifyAPIController, tiltifyIntegration } from "@/services";
-
-import { integrationManager } from "@shared/firebot-modules";
-import { logger } from "./tiltify-logger";
-import {
-    TiltifySettings
-} from "@/tiltify-integration";
-import { AuthProviderDefinition } from "@crowbartools/firebot-custom-scripts-types";
-import { TILTIFY_INTEGRATION_ID } from "./constants";
+import { logger } from "@/tiltify-logger";
+import { integrationDefinition } from "@/tiltify-integration";
+import { TILTIFY_INTEGRATION_ID } from "@/constants";
+import { TiltifyIntegrationError } from "@shared/errors";
+import { AuthDetails } from "@/types/auth-manager";
 
 /**
  * Description placeholder
@@ -59,12 +53,7 @@ export class TiltifyAuthManager {
      * @returns {Promise<AuthDetails | null>}
      */
     static async getAuth(force: boolean = false): Promise<AuthDetails | null> {
-            const integration: Integration = integrationManager.getIntegrationById(TILTIFY_INTEGRATION_ID);
-            const integrationDefinition =
-                integrationManager.getIntegrationDefinitionById<TiltifySettings>(
-                    TILTIFY_INTEGRATION_ID
-                );
-            if (integration == null || !integrationDefinition.linked) {
+            if (!tiltifyIntegration().linked) {
             logger.warn("Integration is not linked!");
                 tiltifyIntegration().disconnect();
                 return null;
@@ -76,8 +65,9 @@ export class TiltifyAuthManager {
             tiltifyIntegration().disconnect();
                 return null;
             }
-            const authProvider: AuthProviderDefinition = integrationDefinition.authProviderDetails;
-            token = integrationDefinition.auth ? TiltifyAuthManager.getAuthDetails(integrationDefinition.auth) : null;
+            // Assuming the type is correct, because the IntegrationDefinition type is wrong missing the auth 'type'
+            const authProvider: AuthProviderDefinition = integrationDefinition.authProviderDetails as AuthProviderDefinition;
+            token = await tiltifyIntegration().loadIntegrationAuth();
 
         if (!authProvider) {
             token = null;
@@ -87,10 +77,14 @@ export class TiltifyAuthManager {
                 try {
                     updatedToken = await tiltifyAPIController().refreshToken(token, authProvider);
                 } catch (err) {
-                    logger.warn(err);
+                    if (err instanceof TiltifyIntegrationError || err instanceof Error) {
+                        logger.warn(err.message);
+                    } else {
+                        logger.warn(JSON.stringify(err));
+                    }
                 }
                 if (updatedToken != null) {
-                    integrationManager.saveIntegrationAuth(integration, updatedToken);
+                    tiltifyIntegration().saveIntegrationAuth(updatedToken);
                     tiltifyIntegration().emit("token-refreshed", {"integrationId": TILTIFY_INTEGRATION_ID, "updatedToken": updatedToken});
                 }
                 token = updatedToken;

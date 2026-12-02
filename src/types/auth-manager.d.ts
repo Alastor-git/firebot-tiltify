@@ -1,33 +1,3 @@
-export interface AuthProviderDefinition {
-    id: string;
-    name: string;
-    client: {
-        id: string;
-        secret?: string;
-    };
-    auth: {
-        type: "code" | "token" | "device";
-        authorizeHost?: string;
-        tokenHost: string;
-        authorizePath: string;
-        tokenPath?: string;
-    };
-    options?: {
-        body?: {
-            [key: string]: string | string[];
-        };
-        query?: {
-            [key: string]: string | string[];
-        };
-        headers?: {
-            [key: string]: string | string[];
-        };
-    };
-    redirectUriHost?: string;
-    scopes?: string[] | string | undefined;
-    autoRefreshToken: boolean;
-}
-
 // RFC6749 defines the following fields:
 // - access_token : REQUIRED
 // - refresh_token: OPTIONNAL

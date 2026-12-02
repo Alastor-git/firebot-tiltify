@@ -1,14 +1,31 @@
-export { TiltifyDonationMatchVariable } from "./donation-match";
-export { TiltifyDonationMatchIdVariable } from "./donation-match-id";
-export { TiltifyDonationMatchNameVariable } from "./donation-match-name";
-export { TiltifyDonationMatchAmountPledgedVariable } from "./donation-match-amount-pledged";
-export { TiltifyDonationMatchAmountMatchedVariable } from "./donation-match-amount-matched";
-export { TiltifyDonationMatchEndTimestampVariable } from "./donation-match-end-timestamp";
-export { TiltifyDonationMatchRemainingTimeVariable } from "./donation-match-remaining-time";
-export { TiltifyDonationHasExpiredVariable } from "./donation-match-has-expired";
-export { TiltifyDonationHasCompletedVariable } from "./donation-match-has-completed";
-export { TiltifyDonationMatchIsActiveVariable } from "./donation-match-is-active";
-export { TiltifyDonationMatchGetVariable } from "./donation-match-get";
-export { TiltifyDonationMatchGetIdsVariable } from "./donation-match-get-ids";
-export { TiltifyDonationMatchGetActiveIdsVariable } from "./donation-match-get-active-ids";
-export { TiltifyDonationMatchIsDonatingAllPledgedVariable } from "./donation-match-is-donating-all-pledged";
+import { TiltifyDonationMatchVariable } from "./donation-match";
+import { TiltifyDonationMatchIdVariable } from "./donation-match-id";
+import { TiltifyDonationMatchNameVariable } from "./donation-match-name";
+import { TiltifyDonationMatchAmountPledgedVariable } from "./donation-match-amount-pledged";
+import { TiltifyDonationMatchAmountMatchedVariable } from "./donation-match-amount-matched";
+import { TiltifyDonationMatchEndTimestampVariable } from "./donation-match-end-timestamp";
+import { TiltifyDonationMatchRemainingTimeVariable } from "./donation-match-remaining-time";
+import { TiltifyDonationHasExpiredVariable } from "./donation-match-has-expired";
+import { TiltifyDonationHasCompletedVariable } from "./donation-match-has-completed";
+import { TiltifyDonationMatchIsActiveVariable } from "./donation-match-is-active";
+import { TiltifyDonationMatchGetVariable } from "./donation-match-get";
+import { TiltifyDonationMatchGetIdsVariable } from "./donation-match-get-ids";
+import { TiltifyDonationMatchGetActiveIdsVariable } from "./donation-match-get-active-ids";
+import { TiltifyDonationMatchIsDonatingAllPledgedVariable } from "./donation-match-is-donating-all-pledged";
+
+export default [
+    TiltifyDonationMatchVariable,
+    TiltifyDonationMatchIdVariable,
+    TiltifyDonationMatchNameVariable,
+    TiltifyDonationMatchAmountPledgedVariable,
+    TiltifyDonationMatchAmountMatchedVariable,
+    TiltifyDonationMatchEndTimestampVariable,
+    TiltifyDonationMatchRemainingTimeVariable,
+    TiltifyDonationHasExpiredVariable,
+    TiltifyDonationHasCompletedVariable,
+    TiltifyDonationMatchIsActiveVariable,
+    TiltifyDonationMatchGetVariable,
+    TiltifyDonationMatchGetIdsVariable,
+    TiltifyDonationMatchGetActiveIdsVariable,
+    TiltifyDonationMatchIsDonatingAllPledgedVariable
+];

@@ -1,9 +1,9 @@
-import { EventFilter } from "@crowbartools/firebot-custom-scripts-types/types/modules/event-filter-manager";
+import { EventFilter } from "@crowbartools/firebot-types";
 import {
     TILTIFY_EVENT_SOURCE_ID,
     TILTIFY_DONATION_EVENT_ID,
     TILTIFY_DONATION_FILTER_ID
-} from "../constants";
+} from "@/constants";
 import { TiltifyDonationEventData } from "@/events/donation-event-data";
 
 export const DonationFilter: EventFilter = {

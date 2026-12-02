@@ -1,39 +1,26 @@
-import {
+import firebot, {
     IntegrationEvents,
     IntegrationController,
     IntegrationData,
-    IntegrationDefinition,
-    LinkData,
-    AuthDetails
-} from "@crowbartools/firebot-custom-scripts-types";
+    IntegrationDefinition
+} from "@crowbartools/firebot-types";
 
 import { TypedEmitter } from "tiny-typed-emitter";
 
-import { ReplaceVariable } from "@crowbartools/firebot-custom-scripts-types";
-import { EventFilter } from "@crowbartools/firebot-custom-scripts-types";
-
 import * as path from "path";
 
-import { TiltifyMilestone } from "./types/milestone";
-import { TiltifyEventSource } from "./events/tiltify-event-source";
+import { TiltifyMilestone } from "@/types/milestone";
 
-import * as Variables from "./variables";
-import * as EventFilters from "./filters";
-
-import { tiltifyPollService } from "./services";
+import { tiltifyPollService } from "@/services";
 import { TiltifyDatabase } from "@shared/database";
-import { logger } from "./tiltify-logger";
+import { logger } from "@/tiltify-logger";
 
-import {
-    integrationManager,
-    variableManager,
-    eventManager,
-    eventFilterManager
-} from "@shared/firebot-modules";
-import { TiltifyAuthManager } from "./auth-manager";
-import { TILTIFY_INTEGRATION_ID } from "./constants";
-import { TiltifyDonationMatchCollection } from "./types/donation-match";
-import { TiltifyPollingOptions } from "./services/pollService/tiltify-poll-service";
+import { TiltifyAuthManager } from "@/auth-manager";
+import { TILTIFY_INTEGRATION_ID } from "@/constants";
+import { TiltifyDonationMatchCollection } from "@/types/donation-match";
+import { TiltifyPollingOptions } from "@services/pollService/tiltify-poll-service";
+import { TiltifyIntegrationError } from "@shared/errors";
+import { AuthDetails } from "@/types/auth-manager";
 
 /**
  * Description placeholder
@@ -63,6 +50,8 @@ export type TiltifyIntegrationEvents = IntegrationEvents & {
     "token-refreshed": (data: {integrationId: string, updatedToken: AuthDetails}) => void;
 };
 
+type LinkData = Parameters<Required<IntegrationController<TiltifySettings>>["link"]>[0];
+
 /**
  * Description placeholder
  *
@@ -70,11 +59,11 @@ export type TiltifyIntegrationEvents = IntegrationEvents & {
  * @class TiltifyIntegration
  * @typedef {TiltifyIntegration}
  * @extends {TypedEmitter<TiltifyIntegrationEvents>}
- * @implements {IntegrationController<TiltifySettings, TiltifyIntegrationEvents>}
+ * @implements {IntegrationController<TiltifySettings>}
  */
 export class TiltifyIntegration
     extends TypedEmitter<TiltifyIntegrationEvents>
-    implements IntegrationController<TiltifySettings, TiltifyIntegrationEvents> {
+    implements IntegrationController<TiltifySettings> {
     /**
      * Description placeholder
      *
@@ -85,16 +74,32 @@ export class TiltifyIntegration
     private static _instance: TiltifyIntegration; // eslint-disable-line no-use-before-define
 
     /**
-     * Description placeholder
+     * Stored the path to the integration database file
      *
      * @private
      * @readonly
      * @type {string}
      */
-    private readonly dbPath: string;
+    private readonly dbPath!: string;
 
     /**
-     * Description placeholder
+     * Is the integration currently initialized ? 
+     *
+     * @public
+     * @type {boolean}
+     */
+    public initialized: boolean = false;
+
+    /**
+     * Is the integration currently linked to Tiltify ? 
+     *
+     * @public
+     * @type {boolean}
+     */
+    public linked: boolean = false;
+
+    /**
+     * Is the integration currently connected to Tiltify ? 
      *
      * @public
      * @type {boolean}
@@ -102,20 +107,36 @@ export class TiltifyIntegration
     public connected: boolean = false;
 
     /**
-     * Description placeholder
+     * Stores the user defined settings for the integration
+     *
+     * @public
+     * @type {TiltifySettings}
+     */
+    public tiltifySettings: TiltifySettings | undefined;
+
+    /**
+     * Stores the database
      *
      * @private
      * @type {TiltifyDatabase}
      */
-    private db: TiltifyDatabase;
+    private db!: TiltifyDatabase;
 
     /**
-     * Description placeholder
+     * Awaitable indicator to know when the database is loaded
+     *
+     * @public
+     * @type {Promise<boolean>}
+     */
+    public dbLoaded: Promise<boolean> = Promise.resolve(false);
+
+    /**
+     * Stores the ID of the integration
      *
      * @public
      * @type {string}
      */
-    public integrationId: string;
+    public integrationId!: string;
 
     /**
      * Creates an instance of TiltifyIntegration.
@@ -129,13 +150,12 @@ export class TiltifyIntegration
         if (TiltifyIntegration._instance) {
             return TiltifyIntegration._instance;
         }
-        this.connected = false;
         this.integrationId = integrationId;
-        this.dbPath = path.join(SCRIPTS_DIR, "..", "db", "tiltify.db");
+        this.dbPath = path.join(firebot.storage.path, "tiltify.db");
     }
 
     /**
-     * Description placeholder
+     * Returns a singleton object for the integration or creates it if need be. 
      *
      * @public
      * @static
@@ -155,31 +175,37 @@ export class TiltifyIntegration
     }
 
     /**
-     * Description placeholder
+     * Called by Firebot when the integration is loaded. 
      *
      * @public
-     * @param {boolean} _linked
-     * @param {IntegrationData} _integrationData
+     * @param {boolean} linked
+     * @param {IntegrationData<TiltifySettings>} integrationData
      */
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    public init(_linked: boolean, _integrationData: IntegrationData): void {
+    public init(linked: boolean, integrationData: IntegrationData<TiltifySettings>): void {
         logger.info(`Initializing integration...`);
-        // Register all events
-        eventManager.registerEventSource(TiltifyEventSource);
-        for (const event of TiltifyEventSource.events) {
-            logger.debug(`Registered event ${event.name}`);
+
+        this.linked = linked;
+        this.tiltifySettings = integrationData.userSettings;
+
+        // Connect to the database
+        try {
+            this.db = new TiltifyDatabase(this.dbPath);
+            this.dbLoaded = this.db.loaded;
+        } catch (error) {
+            let message: string = '';
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                message = error.message;
+            } else {
+                message = JSON.stringify(error);
+            }
+            logger.error(message);
+            this.stop();
+            return;
         }
 
-        // Register all variables of the integration module
-        const variables: ReplaceVariable[] = Object.values(Variables);
-        for (const variable of variables) {
-            variableManager.registerReplaceVariable(variable);
-        }
-
-        // Register all event filters of the integration module
-        const filters: EventFilter[] = Object.values(EventFilters);
-        for (const filter of filters) {
-            eventFilterManager.registerFilter(filter);
+        // If a token is provided, store it if newer than what we have. 
+        if ('oauth' in integrationData) {
+            this.saveIntegrationAuthIfUpdated(TiltifyAuthManager.getAuthDetails(integrationData.oauth));
         }
 
         this.on("token-refreshed", ({ integrationId }) => {
@@ -188,49 +214,81 @@ export class TiltifyIntegration
             }
         });
 
+        this.initialized = true;
         logger.info("Integration initialized");
     }
 
 
     /**
-     * Description placeholder
+     * Called by Firebot when the integration link is established with linking data. 
      *
      * @public
-     * @param {LinkData} _linkData
+     * @param {LinkData} linkData
      */
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    public link(_linkData: LinkData): void {
+    public link(linkData: LinkData): void {
+        if (!this.initialized) {
+            logger.warn(`Integration has stopped due to a critical error and couldn't be linked. `);
+            firebot.frontendCommunicator.send('unlinkIntegration', TILTIFY_INTEGRATION_ID);
+            return;
+        }
+
         // Link is when we have received the token for the first time.
         // Once Linked, we're allowed to connect
-        logger.info("integration linked.");
+        if (linkData && "auth" in linkData) {
+            this.linked = true;
+            // Saving the new token provided while linking no matter what
+            this.saveIntegrationAuth(TiltifyAuthManager.getAuthDetails(linkData.auth as RawTiltifyToken))
+
+            logger.info("Integration linked.");
+        } else {
+            logger.warn(`Link data missing or incorrect. `);
+            firebot.frontendCommunicator.send('unlinkIntegration', TILTIFY_INTEGRATION_ID);
+        }
     }
 
     /**
-     * Description placeholder
+     * Called by Firebot when user wants to unlink the integration. 
      *
      * @public
      */
     public unlink(): void {
         this.disconnect();
-        logger.info("integration unlinked.");
+        this.linked = false;
+        // Delete the token data from the database
+        this.deleteIntegrationAuth();
+        logger.info("Integration unlinked.");
     }
 
     /**
-     * Description placeholder
+     * Called by Firebot when the user wants to connect the integration. 
      *
      * @public
      * @async
-     * @param {IntegrationData} integrationData
+     * @param {IntegrationData<TiltifySettings>} integrationData
      * @returns {Promise<void>}
      */
-    public async connect(integrationData: IntegrationData): Promise<void> {
-        // Connect to the database
-        try {
-            this.db = new TiltifyDatabase(this.dbPath);
-        } catch (error) {
-            logger.warn(error);
+    public async connect(integrationData: IntegrationData<TiltifySettings>): Promise<void> {
+        if (!this.initialized) {
+            logger.warn(`Integration has stopped due to a critical error and couldn't be connected. `);
             this.disconnect();
             return;
+        }
+
+        // Wait for the database to be loaded if required
+        if(!(await this.dbLoaded)) {
+            logger.warn(`Integration database failed to load. `);
+            this.disconnect();
+            return;
+        }
+
+        // Save the token provided by Firebot if we don't already have a better one
+        if ('oauth' in integrationData) {
+            const token = this.saveIntegrationAuthIfUpdated(TiltifyAuthManager.getAuthDetails(integrationData.oauth));
+            if (token === null) {
+                logger.warn(`No token data. `);
+                this.disconnect();
+                return;
+            }
         }
 
         // disconnect if we don't have a good auth token
@@ -248,10 +306,10 @@ export class TiltifyIntegration
             this.disconnect();
             return;
         }
+        this.tiltifySettings = integrationData.userSettings;
 
         // Checking the campaign Id is present.
-        const userSettings: TiltifySettings = integrationData.userSettings as TiltifySettings;
-        const campaignId: string = userSettings.campaignSettings
+        const campaignId: string = this.tiltifySettings.campaignSettings
             .campaignId as string;
         if (campaignId == null || campaignId === "") {
             logger.debug("No campaign Id. ");
@@ -259,7 +317,7 @@ export class TiltifyIntegration
             return;
         }
 
-        const integrationSettings = userSettings.integrationSettings;
+        const integrationSettings = this.tiltifySettings.integrationSettings;
         const pollingOptions: Partial<TiltifyPollingOptions> = {
             pollingInterval: integrationSettings.pollInterval * 1000,
             donationMatchesPollingMultiplier: integrationSettings.donationMatchesPollingMultiplier,
@@ -280,12 +338,12 @@ export class TiltifyIntegration
         // TODO: We should now connect to the poller service events
 
         // We are now connected
-        this.emit("connected", this.integrationId);
+        this.emit("connected", TILTIFY_INTEGRATION_ID);
         this.connected = true;
     }
 
     /**
-     * Disconnect the Integration
+     * Called by Firebot when we need to disconnect the Integration.
      *
      * @public
      */
@@ -299,20 +357,40 @@ export class TiltifyIntegration
     }
 
     /**
-     * Update the user settings
+     * Called by Firebot when the user settings have been updated. 
      *
      * @public
-     * @param {IntegrationData} integrationData
+     * @param {IntegrationData<TiltifySettings>} integrationData
      */
-    public onUserSettingsUpdate(integrationData: IntegrationData): void {
+    public onUserSettingsUpdate(integrationData: IntegrationData<TiltifySettings>): void {
+        const wasConnected: boolean = this.connected;
         // If we're connected, disconnect
         if (this.connected) {
             this.disconnect();
         }
-        // Reconnect
-        this.connect(integrationData);
+        // Store the new settings
+        this.tiltifySettings = integrationData.userSettings;
+
+        // Save the token provided by Firebot if we don't already have a better one
+        if ('oauth' in integrationData) {
+            const token = this.saveIntegrationAuthIfUpdated(TiltifyAuthManager.getAuthDetails(integrationData.oauth));
+            if (token === null) {
+                logger.warn(`No token data. `);
+                return;
+            }
+        }
+
+        // Reconnect if we were connected
+        if (wasConnected) {
+            this.connect(integrationData);
+        }
     }
 
+    /**
+     * Called when the integration needs to be unloaded. 
+     *
+     * @public
+     */
     public stop(): void {
         this.connected = false;
         logger.info('Stopping integration services.');
@@ -323,27 +401,101 @@ export class TiltifyIntegration
         logger.debug("Disconnecting Tiltify.");
 
         logger.info('Integration services stopped.');
+        this.linked = false;
+        this.initialized = false;
+        logger.info('Integration uninitialized.');
     }
 
     /**
-     * Description placeholder
+     * Loads the tiltify authentication token from the database
      *
      * @public
-     * @static
-     * @returns {boolean}
+     * @async
+     * @return {Promise<AuthDetails | null>} Updated Token or null if no token was saved
      */
-    public static isIntegrationConfigValid(): boolean {
-        const integrationDefinition =
-            integrationManager.getIntegrationDefinitionById<TiltifySettings>(
-                TILTIFY_INTEGRATION_ID
+    public async loadIntegrationAuth(): Promise<AuthDetails | null> {
+        let savedToken: AuthDetails | null | undefined;
+        try {
+            savedToken = (await this.db.get(
+                `/token`
+            )) as AuthDetails;
+        } catch {
+            savedToken = null;
+            logger.debug(
+                `No tiltify token saved. `
             );
+        }
+        return savedToken;
+    }
 
-        return (
-            integrationDefinition?.userSettings?.campaignSettings?.campaignId !=
-                null &&
-            integrationDefinition?.userSettings?.campaignSettings
-                ?.campaignId !== ""
-        );
+    /**
+     * Saves the tiltify authentication token to the database
+     *
+     * @public
+     * @param {AuthDetails} updatedToken
+     * @returns {AuthDetails | null} Returns the saved token if it was saved. Null if an error occured. 
+     */
+    public saveIntegrationAuth(updatedToken: AuthDetails): AuthDetails | null {
+        try {
+            this.db.set(`/token`, updatedToken);
+            return updatedToken;
+        } catch (error) {
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                logger.warn(error.message);
+            } else {
+                logger.warn(JSON.stringify(error));
+            }
+            this.disconnect();
+            return null;
+        }
+    }
+
+    /**
+     * Saves the tiltify token only if it is newer than the one in memory. 
+     * Used to validate the tokens provided by Firebot that might be outdated. 
+     *
+     * @public
+     * @async
+     * @param {AuthDetails} token
+     * @returns {Promise<AuthDetails | null>} Returns whichever token was saved if possible. Null if an error occured. 
+     */
+    public async saveIntegrationAuthIfUpdated(token: AuthDetails): Promise<AuthDetails | null> {
+        let savedToken: AuthDetails | null = await this.loadIntegrationAuth();
+        // If no token was saved, attempt to save the one provided. 
+        if (savedToken === null) {
+            savedToken = this.saveIntegrationAuth(token);
+            logger.debug(`Firebot provided a token when we had none.`);
+            return savedToken;
+        }
+        // Attempt to save the new token if it was created more recently than the previous one.
+        if ((savedToken?.created_at ?? 0) < (token?.created_at ?? 0)) {
+            savedToken = this.saveIntegrationAuth(token);
+            logger.debug(`Firebot provided a more recently created token.`);
+        // Attempt to save the new token if it expires later than the existing one. 
+        } else if ((savedToken?.expires_at ?? 0) < (token?.expires_at ?? 0)) {
+            savedToken = this.saveIntegrationAuth(token);
+            logger.debug(`Firebot provided a more durable token.`);
+        }
+        // Otherwise keep the existing token. 
+        return savedToken;
+    }
+
+    /**
+     * Deletes the tiltify authentication token from the database
+     *
+     * @public
+     */
+    public deleteIntegrationAuth(): void {
+        try {
+            this.db.delete(`/token`);
+        } catch (error) {
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                logger.warn(error.message);
+            } else {
+                logger.warn(JSON.stringify(error));
+            }
+            this.disconnect();
+        }
     }
 
     /**
@@ -367,7 +519,11 @@ export class TiltifyIntegration
             try {
                 this.db.set(`/tiltify/${campaignId}/milestones`, []);
             } catch (error) {
-                logger.warn(error);
+                if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                    logger.warn(error.message);
+                } else {
+                    logger.warn(JSON.stringify(error));
+                }
                 this.disconnect();
                 savedMilestones = [];
             }
@@ -389,7 +545,11 @@ export class TiltifyIntegration
         try {
             this.db.set(`/tiltify/${campaignId}/milestones`, milestones);
         } catch (error) {
-            logger.warn(error);
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                logger.warn(error.message);
+            } else {
+                logger.warn(JSON.stringify(error));
+            }
             this.disconnect();
         }
     }
@@ -428,7 +588,11 @@ export class TiltifyIntegration
             try {
                 this.db.set(`/tiltify/${campaignId}/ids`, []);
             } catch (error) {
-                logger.warn(error);
+                if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                    logger.warn(error.message);
+                } else {
+                    logger.warn(JSON.stringify(error));
+                }
                 this.disconnect();
             }
         }
@@ -458,7 +622,11 @@ export class TiltifyIntegration
                 lastDonationDate
             );
         } catch (error) {
-            logger.warn(error);
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                logger.warn(error.message);
+            } else {
+                logger.warn(JSON.stringify(error));
+            }
             this.disconnect();
         }
     }
@@ -495,7 +663,11 @@ export class TiltifyIntegration
             try {
                 this.db.set(`/tiltify/${campaignId}/donationMatches`, {});
             } catch (error) {
-                logger.warn(error);
+                if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                    logger.warn(error.message);
+                } else {
+                    logger.warn(JSON.stringify(error));
+                }
                 this.disconnect();
             }
         }
@@ -525,7 +697,11 @@ export class TiltifyIntegration
                 lastDonationMatchUpdate
             );
         } catch (error) {
-            logger.warn(error);
+            if (error instanceof TiltifyIntegrationError || error instanceof Error) {
+                logger.warn(error.message);
+            } else {
+                logger.warn(JSON.stringify(error));
+            }
             this.disconnect();
         }
     }
@@ -609,7 +785,7 @@ export const integrationDefinition: IntegrationDefinition<TiltifySettings> = {
             authorizePath: "/oauth/authorize",
             tokenPath: "/oauth/token" // To be removed when removing token flow
         },
-        autoRefreshToken: true,
+        autoRefreshToken: false,
         scopes: "public"
     }
 };

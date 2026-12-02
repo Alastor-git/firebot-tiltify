@@ -11,12 +11,12 @@ import { TiltifyPoll } from "@/types/poll";
 import { TiltifyMilestone } from "@/types/milestone";
 
 import { logger } from "@/tiltify-logger";
-import { AuthDetails } from "@crowbartools/firebot-custom-scripts-types";
 import { TiltifyTarget } from "@/types/target";
 import { TiltifyAuthManager } from "@/auth-manager";
-import { AuthProviderDefinition } from "@crowbartools/firebot-custom-scripts-types";
-import { TiltifyAPIError } from "@/shared/errors";
+import { TiltifyAPIError } from "@shared/errors";
 import { TiltifyDonationMatch } from "@/types/donation-match";
+import { AuthProviderDefinition } from "@crowbartools/firebot-types";
+import { AuthDetails } from "@/types/auth-manager";
 
 /**
  * Description placeholder

@@ -1,14 +1,31 @@
-/** @type {import('ts-jest').JestConfigWithTsJest} **/
 import { pathsToModuleNameMapper } from "ts-jest";
-import { compilerOptions } from "./tsconfig.json";
+import type {Config} from 'jest';
+// @ts-ignore
+import configOrig from "./tsconfig.json" with { type: "json" };
 
-module.exports = {
+
+const config: Config = {
+  preset: "ts-jest",
   testEnvironment: "node",
+  setupFilesAfterEnv: ['./jest.setup.ts'],
   transform: {
-    "^.+.tsx?$": ["ts-jest", {}]
+    "^.+\\.[jt]sx?$": [
+      "ts-jest", 
+      { 
+        tsconfig: "tsconfig.test.json",
+        // Ensures transformed ESM dependencies like regex-escape can be compiled to CJS
+        diagnostics: true, 
+      }
+    ]
   },
   moduleDirectories: ["node_modules", "<rootDir>"],
-    moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, {
-        prefix: `<rootDir>/`
-    })
+  moduleNameMapper: pathsToModuleNameMapper(configOrig.compilerOptions.paths, {
+      prefix: `<rootDir>/`
+  }),
+  transformIgnorePatterns: [
+    "/node_modules/(?!())",
+    '\\.pnp\\.[^\\/]+$',
+  ],
 };
+
+export default config;

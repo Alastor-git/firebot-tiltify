@@ -1,11 +1,11 @@
-import { Logger } from "@crowbartools/firebot-custom-scripts-types/types/modules/logger";
-import { logger as firebotLogger } from "@shared/firebot-modules";
+import firebot, { FirebotPluginApi } from "@crowbartools/firebot-types";
 
+const firebotLogger = firebot.logger;
 const prefix: string = "Tiltify: ";
 
-export const logger: Logger = {
-    debug: message => firebotLogger.debug(`${prefix}${message}`),
-    info: message => firebotLogger.info(`${prefix}${message}`),
-    warn: message => firebotLogger.warn(`${prefix}${message}`),
-    error: message => firebotLogger.error(`${prefix}${message}`)
+export const logger: FirebotPluginApi["logger"] = {
+    debug: (message: string, ...meta: unknown[]) => firebotLogger.debug(`${prefix}${message}`, ...meta),
+    info : (message: string, ...meta: unknown[]) => firebotLogger.info( `${prefix}${message}`, ...meta),
+    warn : (message: string, ...meta: unknown[]) => firebotLogger.warn( `${prefix}${message}`, ...meta),
+    error: (message: string, ...meta: unknown[]) => firebotLogger.error(`${prefix}${message}`, ...meta)
 };
