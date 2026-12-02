@@ -1,7 +1,7 @@
 {
   "name": "firebot-tiltify",
   "pluginOutputName": "firebot-tiltify",
-  "version": "3.1.2",
+  "version": "3.1.0",
   "description": "An Integration to receive events from Tiltify campaigns",
   "main": "",
   "scripts": {

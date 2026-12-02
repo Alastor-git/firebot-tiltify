@@ -24,7 +24,7 @@ To install the Plugin from the community portal:
 - Click `Install`
 
 To install the Plugin from file: 
-- Download the [latest release of `firebot-tiltify.js`](https://github.com/Alastor-git/firebot-tiltify/releases/download/3.1.2/firebot-tiltify.js). 
+- Download the [latest release of `firebot-tiltify.js`](https://github.com/Alastor-git/firebot-tiltify/releases/download/3.1.0/firebot-tiltify.js). 
 - In Firebot, access `File/Open Data Folder` to open your stream profile. 
 - Paste `firebot-tiltify.js` in the `scripts` folder. 
 - In Firebot, go to `Settings` and `Plugins & Scripts`
