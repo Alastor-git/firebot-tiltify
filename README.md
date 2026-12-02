@@ -16,18 +16,30 @@ Events are raised when :
 
 ## Installation
 
-To install the script: 
-- Download the [latest release of `firebot-tiltify.js`](https://github.com/Alastor-git/firebot-tiltify/releases/download/3.0.2/firebot-tiltify.js). 
+To install the Plugin from the community portal: 
+- In Firebot, go to `Settings`, then to `Settings/Plugins & Scripts`
+- Make sure Plugins & Scripts are enabled
+- Click Browse Plugins
+- Find the Plugin in the `Stream Services` section. 
+- Click `Install`
+
+To install the Plugin from file: 
+- Download the [latest release of `firebot-tiltify.js`](https://github.com/Alastor-git/firebot-tiltify/releases/download/3.1.2/firebot-tiltify.js). 
 - In Firebot, access `File/Open Data Folder` to open your stream profile. 
 - Paste `firebot-tiltify.js` in the `scripts` folder. 
-- In Firebot's `Settings/Scripts`
-    - Set `Custom Scripts` to `Enabled`
-    - Open `Manage Startup Scripts`, select `Add New Script` and select `firebot-tiltify.js`
-- In Firebot's `Settings/Integrations` Menu, a new `Tiltify` line will appear. 
-    - Link it
+- In Firebot, go to `Settings` and `Plugins & Scripts`
+    - Make sure `Scripts & Plugins` are `Enabled`
+    - Open `Install From file` and select `firebot-tiltify.js`
+
+Configuring your newly installed integration: 
+- Go to Firebot's `Settings` menu, then `Integrations`. a new `Tiltify` integration should have appeared. 
+    - Click `Link`
+    - This will take you to Tiltify and ask you to connect to the website, then to allow the tiltify integration to access to your account. 
+    - Once you have allowed the integration to do so, it can now access to Tiltify. 
     - Click `Configure` and input the ID of the campaign you want Firebot to receive events for.  
     This ID can be located by clicking the `Donate` button on the campaign and copying the string of numbers and letters in the first part of the URI.  
     For example, for the 2DKiri campaign of the [Rimworld Hot Potato 2025 event](https://tiltify.com/+rimworld-hot-potato-2025/rimworld-hot-potato-2025), the donation link URI is `https://donate.tiltify.com/01284dbe-d94d-4ae5-9955-6d3a1924e9cf/incentives`. The campaign ID is `01284dbe-d94d-4ae5-9955-6d3a1924e9cf`. 
+    When creating a new campaign, Tiltify may provide you with a shortened donation URL. If that is the case, open this URL in your browser so you can see the campaign ID.
 - At the bottom of the left menu, under `Connections`, a tiltify integration icon will have appeared, allowing you to connect or disconnect the integration. 
 - If you want some of the integration's events to appear in the Dashboard's activity feed, don't forget to enable them using the `...` menu of the feed. 
 
@@ -92,7 +104,5 @@ Notes:
         - `$tiltifyDonationMatchName`: The Name of the person who is matching donations. 
         - `$tiltifyDonationMatchRemainingTime` (Match starting only): The remaining time before this donation match expires (in seconds). 
         - `$tiltifyDonationMatch[property?]`: Access the properties of the donation match associated with this event
-- Event Filters (currently may not work)
-    - Reward
-    - Poll Option
-    - Challenge/Target
+- Event Filters
+    - Donation : When a User does a donation Match, the matched amount is donated in a single donation when the matching ends. This allows you to filter these donations. 

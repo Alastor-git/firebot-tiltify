@@ -2,7 +2,7 @@
   "name": "firebot-tiltify",
   "pluginOutputName": "firebot-tiltify",
   "version": "3.1.2",
-  "description": "A Firebot plugin for integration with Tiltify campaigns.",
+  "description": "An Integration to receive events from Tiltify campaigns",
   "main": "",
   "scripts": {
     "build": "tsdown",
@@ -12,7 +12,7 @@
     "get API schema": "npx openapi-typescript https://v5api.tiltify.com/api/public/openapi -o ./src/types/TiltifyAPI/schema.d.ts"
   },
   "author": "Alastor_",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "devDependencies": {
     "@crowbartools/firebot-types": "^5.67.0-alpha23",
     "@types/jest": "^30.0.0",

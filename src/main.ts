@@ -20,13 +20,20 @@ const plugin: Plugin<Params> = {
         description: packageInfo.description,
         icon: {
         type: "custom",
-        url: "https://site-assets.tiltify.com/frontend-users/favicon.ico",
+        url: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAOVBMVEVHcEwiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQiIyQYhrNOAAAAEnRSTlMA+vRJGs14A+tYbdqLvTEMrZ3NwaVxAAABTElEQVRIx+2WSZaFIAxFQ+illf0vtvR/UVCw0GnVG3q8EELIC8AmRq0zCkm6iKAyzlIGtZjgmG6FXJSQ1DwNiGu5EwLTkFDITJA0KLIxGtOwUH9OztMD8TUHIj2SGNlEWS1MuQ2tTqKMOueCrOH7nUEKtgSEZ17P9a26AFX4FlxB0KN21P41fvKqjyXAVCfLCn6Khhw5KoIxcCynfFV2gW0hzkwGXfwGR9zmXKs5RBNdcToEcodsIaoqg3DKZkvSxzLzcC6GpkLsIInT0GHKC4fT05utpkxeEN9FvpyhF2RKt0giGaFCexbkci1mFJnWLXmMddH9hjT0j/xphDxFCOBTBEE9RVTZ+sYQUzbYXbnVNH3EVW08a/4+/tBabmnjFHv21vbQxSyaloSWejqTnvO1jQ8V6RrfG3t9YeJvRoUXA8mbsefNcPVshPsBF0KC1Pm+xo8AAAAASUVORK5CYII=",
         backgroundColor: "#a106de",
         },
         author: packageInfo.author,
         version: packageInfo.version,
         minimumFirebotVersion: {major: 5, minor: 67},
-        tags: [], 
+        tags: [
+            "donation",
+            "donations",
+            "alerts",
+            "tiltify",
+            "fundraising",
+            "charity"
+        ],
         repo: "https://github.com/Alastor-git/firebot-tiltify",
     },
     registers: {
