@@ -88,6 +88,13 @@ export class TiltifyDatabase {
             tiltifyIntegration().disconnect();
             throw Error("Database not initialized");
         }
+        // ensure the database loaded
+        try {
+            await this.loaded;
+        } catch (err) {
+            logger.warn(`Database failed to load. Data couldn't be retrieved`);
+            throw err;
+        }
         return await this.db.getData(path);
     }
 
