@@ -118,9 +118,9 @@ export class TiltifyAuthManager {
     static getAuthDetails(tokenData: RawTiltifyToken | AuthDetails): AuthDetails {
         const accessTokenData: AuthDetails = {
             ...tokenData,
-            access_token: "access_token" in tokenData ? tokenData.access_token : "", // eslint-disable-line camelcase
+            access_token: ("access_token" in tokenData && tokenData.access_token !== undefined) ? tokenData.access_token : "", // eslint-disable-line camelcase
             refresh_token: tokenData.refresh_token, // eslint-disable-line camelcase
-            token_type: "token_type" in tokenData ? tokenData.token_type : "", // eslint-disable-line camelcase
+            token_type: ("token_type" in tokenData && tokenData.token_type !== undefined) ? tokenData.token_type : "", // eslint-disable-line camelcase
             scope: Array.isArray(tokenData.scope) ? tokenData.scope : tokenData.scope ? tokenData.scope.split(" ") : []
         };
 

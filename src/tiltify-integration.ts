@@ -204,7 +204,7 @@ export class TiltifyIntegration
         }
 
         // If a token is provided, store it if newer than what we have. 
-        if ('oauth' in integrationData) {
+        if ('oauth' in integrationData && integrationData.oauth !== undefined) {
             this.saveIntegrationAuthIfUpdated(TiltifyAuthManager.getAuthDetails(integrationData.oauth));
         }
 
@@ -234,7 +234,7 @@ export class TiltifyIntegration
 
         // Link is when we have received the token for the first time.
         // Once Linked, we're allowed to connect
-        if (linkData && "auth" in linkData) {
+        if (linkData && "auth" in linkData && linkData.auth !== undefined) {
             this.linked = true;
             // Saving the new token provided while linking no matter what
             this.saveIntegrationAuth(TiltifyAuthManager.getAuthDetails(linkData.auth as RawTiltifyToken))
@@ -282,7 +282,7 @@ export class TiltifyIntegration
         }
 
         // Save the token provided by Firebot if we don't already have a better one
-        if ('oauth' in integrationData) {
+        if ('oauth' in integrationData && integrationData.oauth !== undefined) {
             const token = this.saveIntegrationAuthIfUpdated(TiltifyAuthManager.getAuthDetails(integrationData.oauth));
             if (token === null) {
                 logger.warn(`No token data. `);
@@ -372,7 +372,7 @@ export class TiltifyIntegration
         this.tiltifySettings = integrationData.userSettings;
 
         // Save the token provided by Firebot if we don't already have a better one
-        if ('oauth' in integrationData) {
+        if ('oauth' in integrationData && integrationData.oauth !== undefined) {
             const token = this.saveIntegrationAuthIfUpdated(TiltifyAuthManager.getAuthDetails(integrationData.oauth));
             if (token === null) {
                 logger.warn(`No token data. `);
